@@ -37,6 +37,8 @@ export const initTerroirExperience = () => {
   const counterCurrent   = document.querySelector("[data-counter-current]");
   const progressBar      = document.querySelector("[data-progress-bar]");
   const dots             = document.querySelectorAll("[data-dot]");
+  const header           = document.querySelector("[data-header]");
+  const headerHeight     = () => header?.getBoundingClientRect().height || 0;
 
   if (!wrapper || !track || panels.length === 0) {
     return;
@@ -82,7 +84,7 @@ export const initTerroirExperience = () => {
       scrollTrigger: {
         trigger: wrapper,
         pin: true,              // Fija la sección durante todo el recorrido
-        start: "top top",
+        start: () => `top top+=${headerHeight()}`,
         end: () => `+=${getScrollDistance()}`,
         scrub: true,            // Sigue el ratón en tiempo real sin inercia añadida
         invalidateOnRefresh: true,
@@ -109,15 +111,14 @@ export const initTerroirExperience = () => {
       const textItems = panel.querySelectorAll("[data-panel-text]");
       if (textItems.length > 0 && index > 0) {
         window.gsap.from(textItems, {
-          y: 48,
+          y: 28,
           opacity: 0,
           duration: 0.9,
-          stagger: 0.13,
           ease: "power2.out",
           scrollTrigger: {
             trigger: panel,
             containerAnimation: horizontalTween, // Vinculado al tween horizontal
-            start: "left 72%",
+            start: "left 75%",
             toggleActions: "play none none reverse"
           }
         });
@@ -169,7 +170,7 @@ export const initTerroirExperience = () => {
       scrollTrigger: {
         trigger: wrapper,
         pin: true,              // Fija la sección mientras transcurren los 5 paneles
-        start: "top top",
+        start: () => `top top+=${headerHeight()}`,
         end: () => `+=${totalScroll}`,
         scrub: true,            // Sigue el dedo/ratón en tiempo real
         invalidateOnRefresh: true,
@@ -214,10 +215,9 @@ export const initTerroirExperience = () => {
         tl.from(textItems, {
           y: 36,
           opacity: 0,
-          stagger: 0.1,
-          duration: 0.5,
+          duration: 0.3,
           ease: "power2.out"
-        }, i - 0.4);            // Se activan un poco después del inicio del panel
+        }, i - 1);              // Texto e imagen comienzan juntos al entrar el panel
       }
     });
 

@@ -14,6 +14,7 @@ import { initHistoryAnimations } from "./modules/historyAnimations.js";
 import { initCatalog } from "./modules/catalog.js";
 import { initTerroirExperience } from "./modules/terroirExperience.js";
 import { initReservas } from "./modules/reservas.js";
+import { initSectionAnimations } from "./modules/sectionAnimations.js";
 
 /**
  * Función que arranca la lógica interactiva del sitio.
@@ -25,6 +26,7 @@ const initSite = () => {
   initCatalog();
   initTerroirExperience();
   initReservas();
+  initSectionAnimations();
 };
 
 /**

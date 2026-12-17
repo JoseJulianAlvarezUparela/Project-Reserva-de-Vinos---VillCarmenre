@@ -182,7 +182,7 @@
   height: 100svh;
   justify-content: flex-start;
   overflow: hidden;
-  padding: clamp(72px, 10vh, 112px) clamp(24px, 8vw, 120px) clamp(58px, 9vh, 96px);
+  padding: calc(var(--header-height) + 20px) clamp(24px, 8vw, 120px) clamp(58px, 9vh, 96px);
   width: 100%;
 }
 
@@ -259,7 +259,7 @@
     height: auto;
     min-height: 100svh;
     overflow: hidden;
-    padding: clamp(112px, 18vh, 160px) 24px 64px;
+    padding: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 24px) 24px 64px;
   }
 
   .poster-block__text {
@@ -282,7 +282,7 @@
 @media (max-width: 480px) {
   .poster-block,
   .poster-block--reverse {
-    padding: 112px 22px 52px;
+    padding: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 20px) 22px 52px;
   }
 
   .poster-block__copy {

@@ -39,6 +39,12 @@ export const initHistoryAnimations = () => {
 
   // Registra ScrollTrigger para que GSAP pueda sincronizar animaciones con el scroll.
   window.gsap.registerPlugin(window.ScrollTrigger);
+  const header = document.querySelector("[data-header]");
+  const headerHeight = () => header?.getBoundingClientRect().height || 0;
+  const revealLine = (ratio) => {
+    const top = headerHeight();
+    return `${Math.round(top + (window.innerHeight - top) * ratio)}px`;
+  };
 
   // Recorre cada póster para construir una línea de tiempo independiente.
   posterBlocks.forEach((block) => {
@@ -57,7 +63,7 @@ export const initHistoryAnimations = () => {
     }
 
     // Define la dirección horizontal de entrada según el patrón zig-zag.
-    const textOffsetX = isReverse ? 50 : -50;
+    const textOffsetX = isReverse ? 36 : -36;
 
     // Prepara la imagen antes del scroll: ligeramente ampliada y transparente.
     window.gsap.set(image, {
@@ -79,8 +85,8 @@ export const initHistoryAnimations = () => {
       const timeline = window.gsap.timeline({
         scrollTrigger: {
           trigger: block,
-          start: isCompactViewport ? "top 82%" : "top top",
-          end: isCompactViewport ? "bottom 24%" : "+=100%",
+          start: isCompactViewport ? () => `top ${revealLine(0.72)}` : () => `top top+=${headerHeight()}`,
+          end: isCompactViewport ? () => `bottom ${revealLine(0.2)}` : "+=100%",
           scrub: 1,
           pin: !isCompactViewport,
           pinSpacing: !isCompactViewport,
@@ -93,12 +99,12 @@ export const initHistoryAnimations = () => {
         clipPath: "inset(0% 0% 0% 0%)",
         opacity: 1,
         scale: 1,
-        duration: 0.36,
+        duration: 0.28,
         ease: "power2.out"
-      }, 0.04);
+      }, 0.02);
       timeline.to(textItems, {
-        opacity: 1, x: 0, duration: 0.3, ease: "power2.out", stagger: 0.15
-      }, 0.12);
+        opacity: 1, x: 0, duration: 0.28, ease: "power2.out"
+      }, 0.02);
       timeline.to(image, {
         yPercent: -4, duration: 0.7, ease: "none"
       }, 0.28);
