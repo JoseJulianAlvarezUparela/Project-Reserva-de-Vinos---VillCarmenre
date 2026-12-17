@@ -122,39 +122,38 @@
 
   /* El track se convierte en contenedor relativo — los paneles se apilan en Z */
   .terroir-track {
-    height: 100%;
-    position: relative;
-    width: 100%;
+    display: flex;
+    height: 100svh;
+    min-height: 540px;
+    width: 500vw;
+    will-change: transform;
   }
 
   /* Cada panel se posiciona absoluto sobre el mismo espacio y se mueve en Y */
   .terroir-panel {
     display: grid;
-    height: 100%;
-    inset: 0;
+    box-sizing: border-box;
+    flex: 0 0 100vw;
+    height: 100svh;
     overflow: hidden;
     place-items: center;      /* Centra el contenido en ambos ejes (shorthand CSS) */
-    position: absolute;
-    width: 100%;
+    position: relative;
+    width: 100vw;
     will-change: transform;   /* Optimización GPU para el tween vertical */
   }
 
   /* Z-index de apilamiento: el panel 1 está encima al inicio */
-  .terroir-panel[data-panel="1"] { z-index: 5; }
-  .terroir-panel[data-panel="2"] { z-index: 4; }
-  .terroir-panel[data-panel="3"] { z-index: 3; }
-  .terroir-panel[data-panel="4"] { z-index: 2; }
-  .terroir-panel[data-panel="5"] { z-index: 1; }
 
   /* Imagen de fondo un 20% más alta para el parallax yPercent */
   .terroir-panel__bg {
     display: block;
     filter: brightness(0.78);
-    height: 120%;
+    height: 110%;
+    left: -5%;
     object-fit: cover;
     position: absolute;
-    top: -10%;                /* Centrada con margen para el desplazamiento vertical */
-    width: 100%;
+    top: -5%;
+    width: 110%;
     will-change: transform;
   }
 

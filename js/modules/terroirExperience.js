@@ -67,7 +67,7 @@ export const initTerroirExperience = () => {
   mm.add("(min-width: 901px)", () => {
 
     // Distancia total de desplazamiento: ancho total del track − 1 viewport
-    const getScrollAmount = () => track.scrollWidth - window.innerWidth;
+    const getScrollAmount = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
     // Un viewport de scroll vertical por cada viewport que recorre el riel.
     // Así cada imagen y su parallax permanecen visibles durante la transición.
@@ -76,74 +76,63 @@ export const initTerroirExperience = () => {
     // --------------------------------------------------------------------
     // TWEEN PRINCIPAL HORIZONTAL (track se mueve de X: 0 → X: -scrollAmount)
     // --------------------------------------------------------------------
-    const horizontalTween = window.gsap.to(track, {
-      x: () => -getScrollAmount(),
-      ease: "none",             // Movimiento 1:1 exacto con el scroll del ratón
+    const desktopTimeline = window.gsap.timeline({
       scrollTrigger: {
         trigger: wrapper,
-        pin: true,              // Fija la sección durante todo el recorrido
-        // La sección ocupa el viewport completo; el header se superpone arriba.
-        // Mantener el pin en top evita recortar las imágenes por debajo del header.
+        pin: true,
         start: "top top",
         end: () => `+=${getScrollDistance()}`,
-        scrub: true,            // Sigue el ratón en tiempo real sin inercia añadida
+        scrub: 0.6,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          // Actualiza la barra de progreso horizontal (width en %)
           if (progressBar) {
-            const pct = Math.min(100, Math.max(20, self.progress * 100));
-            progressBar.style.width = `${pct}%`;
+            progressBar.style.width = `${Math.min(100, Math.max(20, self.progress * 100))}%`;
           }
-          // Actualiza el contador y los puntos según el panel activo
-          const panelIdx = Math.min(4, Math.floor(self.progress * 5));
+          const panelIdx = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
           updateCounter(panelIdx + 1);
           updateDots(panelIdx);
         }
       }
     });
 
-    // --------------------------------------------------------------------
-    // ANIMACIONES INTERNAS DE CADA PANEL (containerAnimation)
-    // Texto entra escalonado (stagger) cuando el panel asoma en el viewport
-    // --------------------------------------------------------------------
-    panels.forEach((panel, index) => {
-      // Revelado escalonado de los textos al entrar el panel
-      const textItems = panel.querySelectorAll("[data-panel-text]");
-      if (textItems.length > 0 && index > 0) {
-        window.gsap.from(textItems, {
-          y: 28,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: panel,
-            containerAnimation: horizontalTween, // Vinculado al tween horizontal
-            start: "left 75%",
-            toggleActions: "play none none reverse"
-          }
-        });
-      }
+    const lastPanelPosition = panels.length - 1;
+    desktopTimeline.to(track, {
+      x: () => -getScrollAmount(),
+      duration: lastPanelPosition,
+      ease: "none"
+    }, 0);
 
-      // Parallax inverso en la imagen de fondo (xPercent 0 → 18)
+    panels.forEach((panel, index) => {
       const bgImage = panel.querySelector("[data-panel-bg]");
       if (bgImage) {
-        window.gsap.to(bgImage, {
-          xPercent: 18,         // La imagen se mueve más despacio → profundidad
-          ease: "none",
-          scrollTrigger: {
-            trigger: panel,
-            containerAnimation: horizontalTween,
-            start: "left right",
-            end: "right left",
-            scrub: true
-          }
-        });
+        desktopTimeline.fromTo(bgImage,
+          { xPercent: 0, scale: 1.06 },
+          { xPercent: 14, scale: 1, duration: 1, ease: "none" },
+          Math.max(0, index - 1)
+        );
+      }
+
+      const textItems = panel.querySelectorAll("[data-panel-text]");
+      if (textItems.length && index > 0) {
+        window.gsap.set(textItems, { opacity: 0, y: 28 });
+        desktopTimeline.to(textItems, {
+          opacity: 1,
+          y: 0,
+          duration: 0.24,
+          ease: "power2.out"
+        }, index - 0.8);
       }
     });
 
     // Función de cleanup que GSAP ejecuta al salir del breakpoint
     return () => {
-      window.ScrollTrigger.getAll().forEach(t => t.kill());
+      desktopTimeline.scrollTrigger?.kill();
+      desktopTimeline.kill();
+      window.gsap.set(track, { clearProps: "transform" });
+      panels.forEach((panel) => {
+        window.gsap.set(panel.querySelectorAll("[data-panel-text]"), { clearProps: "opacity,transform" });
+        window.gsap.set(panel.querySelector("[data-panel-bg]"), { clearProps: "transform" });
+      });
     };
   });
 
@@ -151,81 +140,57 @@ export const initTerroirExperience = () => {
   // MÓVIL (≤ 900px): RECORRIDO VERTICAL PINNEADO CON PANELES APILADOS
   // =========================================================================
   mm.add("(max-width: 900px)", () => {
-
-    // Número de paneles y distancia de scroll por panel
-    const panelCount     = panels.length;                     // 5
-    const scrollPerPanel = window.innerHeight * 1.0;          // 1 altura de viewport por panel
-    const totalScroll    = scrollPerPanel * (panelCount - 1); // 4 transiciones en total
-
-    // Posicionamos todos los paneles en Y: 100% (fuera del viewport, abajo)
-    // excepto el primero que ya es visible (Y: 0)
-    panels.forEach((panel, i) => {
-      window.gsap.set(panel, { yPercent: i === 0 ? 0 : 100 });
-    });
-
-    // --------------------------------------------------------------------
-    // TIMELINE PRINCIPAL — una transición vertical por cada panel
-    // --------------------------------------------------------------------
-    const tl = window.gsap.timeline({
+    const getScrollAmount = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const timeline = window.gsap.timeline({
       scrollTrigger: {
         trigger: wrapper,
-        pin: true,              // Fija la sección mientras transcurren los 5 paneles
+        pin: true,
         start: "top top",
-        end: () => `+=${totalScroll}`,
-        scrub: true,            // Sigue el dedo/ratón en tiempo real
+        end: () => `+=${getScrollAmount()}`,
+        scrub: 0.5,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
-          // Actualiza la barra de progreso vertical (height en %)
           if (progressBar) {
-            const pct = Math.min(100, Math.max(20, self.progress * 100));
-            progressBar.style.height = `${pct}%`;
+            progressBar.style.width = `${Math.min(100, Math.max(20, self.progress * 100))}%`;
           }
-          // Actualiza el contador y los puntos según el panel activo
-          const panelIdx = Math.min(panelCount - 1, Math.floor(self.progress * panelCount));
+          const panelIdx = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
           updateCounter(panelIdx + 1);
           updateDots(panelIdx);
         }
       }
     });
 
-    // Añadimos a la timeline una transición por cada panel (del 2 al 5)
-    panels.forEach((panel, i) => {
-      if (i === 0) return; // El primero ya está visible, no necesita transición entrante
-
-      // El panel entra desde Y: 100% (abajo) → Y: 0 (posición visible)
-      tl.to(panel, {
-        yPercent: 0,
-        ease: "power2.inOut",   // Suave entrada y salida, sensación cinematográfica
-        duration: 1
-      }, i - 1);                // Cada transición ocupa 1 unidad en la timeline
-
-      // Parallax en la imagen de fondo: sube ligeramente mientras el panel entra
+    timeline.to(track, { x: () => -getScrollAmount(), duration: panels.length - 1, ease: "none" }, 0);
+    panels.forEach((panel, index) => {
       const bgImage = panel.querySelector("[data-panel-bg]");
       if (bgImage) {
-        tl.fromTo(bgImage,
-          { yPercent: -6 },     // Empieza un poco arriba (efecto de profundidad)
-          { yPercent: 6, ease: "none", duration: 1 },
-          i - 1
+        timeline.fromTo(bgImage,
+          { xPercent: 0, scale: 1.08 },
+          { xPercent: 12, scale: 1, duration: 1, ease: "none" },
+          Math.max(0, index - 1)
         );
       }
-
-      // Revelado de los textos: fade + subida pequeña al entrar el panel
       const textItems = panel.querySelectorAll("[data-panel-text]");
-      if (textItems.length > 0) {
-        tl.from(textItems, {
-          y: 36,
+      if (textItems.length && index > 0) {
+        window.gsap.set(textItems, { opacity: 0, y: 22 });
+        timeline.to(textItems, {
+          y: 0,
+          opacity: 1,
           opacity: 0,
-          duration: 0.3,
+          duration: 0.24,
           ease: "power2.out"
-        }, i - 1);              // Texto e imagen comienzan juntos al entrar el panel
+        }, index - 0.8);
       }
     });
 
-    // Función de cleanup al salir del breakpoint
     return () => {
-      window.ScrollTrigger.getAll().forEach(t => t.kill());
-      // Limpia los estilos inline que pusimos con gsap.set
-      panels.forEach(panel => window.gsap.set(panel, { clearProps: "all" }));
+      timeline.scrollTrigger?.kill();
+      timeline.kill();
+      window.gsap.set(track, { clearProps: "transform" });
+      panels.forEach((panel) => {
+        window.gsap.set(panel.querySelectorAll("[data-panel-text]"), { clearProps: "opacity,transform" });
+        window.gsap.set(panel.querySelector("[data-panel-bg]"), { clearProps: "transform" });
+      });
     };
   });
 };
