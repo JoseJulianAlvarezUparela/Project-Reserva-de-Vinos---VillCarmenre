@@ -964,48 +964,72 @@ a {
 
   .main-nav {
     align-items: stretch;
-    background: linear-gradient(145deg, rgba(91, 31, 46, 0.98), rgba(43, 26, 29, 0.98));
-    border: 1px solid rgba(200, 169, 106, 0.48);
-    border-radius: 16px;
-    box-shadow: 0 18px 48px rgba(43, 26, 29, 0.28);
+    align-content: center;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(200, 169, 106, 0.13), transparent 38%),
+      linear-gradient(145deg, #5b1f2e, #2b1a1d 72%);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
     display: grid;
-    gap: 2px;
-    inset: auto 18px calc(86px + env(safe-area-inset-bottom, 0px)) auto;
-    max-width: min(320px, calc(100vw - 36px));
-    min-width: min(260px, calc(100vw - 36px));
+    gap: clamp(10px, 2.5vh, 24px);
+    inset: 0;
+    max-width: none;
+    min-width: 0;
     opacity: 0;
-    padding: 14px 22px;
+    padding: calc(92px + env(safe-area-inset-top, 0px)) 32px calc(48px + env(safe-area-inset-bottom, 0px));
     pointer-events: none;
     position: fixed;
-    transform: translateY(10px) scale(0.98);
-    transform-origin: bottom right;
-    transition: opacity 240ms ease, transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 240ms;
+    transform: none;
+    transition: none;
     visibility: hidden;
-    z-index: 1001;
+    z-index: 1100;
   }
 
   .main-nav.is-open {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(0) scale(1);
     visibility: visible;
   }
 
   .site-header.is-intro .main-nav.is-open {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(0) scale(1);
     visibility: visible;
   }
 
   .main-nav a {
-    border-bottom: 1px solid rgba(200, 169, 106, 0.16);
-    font-size: 0.86rem;
-    padding: 14px 2px;
+    border: 0;
+    color: #fff9ef;
+    font-family: var(--font-primary);
+    font-size: clamp(1.45rem, 7vw, 2.15rem);
+    letter-spacing: 0.04em;
+    opacity: 0;
+    padding: 10px 0;
+    text-align: center;
+    text-transform: none;
   }
 
-  .main-nav a:last-child {
-    border-bottom: 0;
+  .main-nav a::after {
+    background: var(--color-aged-gold);
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+    width: min(120px, 35vw);
+  }
+
+  .main-nav a:hover::after,
+  .main-nav a:focus-visible::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .nav-toggle {
+    z-index: 1200;
+  }
+
+  body.menu-open {
+    overflow: hidden;
   }
 
   .hero-stage {
@@ -1043,7 +1067,8 @@ a {
   }
 
   .main-nav {
-    inset: auto 14px calc(76px + env(safe-area-inset-bottom, 0px)) auto;
+    padding-left: 22px;
+    padding-right: 22px;
   }
 
   .hero-title {

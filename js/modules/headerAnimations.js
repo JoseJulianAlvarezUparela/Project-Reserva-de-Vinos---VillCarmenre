@@ -150,22 +150,49 @@ export const initHeaderAnimations = () => {
    * Cierra el menú móvil y restablece los atributos de accesibilidad
    */
   const closeNav = () => {
+    if (!nav.classList.contains("is-open")) return;
+    const links = nav.querySelectorAll("a");
     nav.classList.remove("is-open");
     navToggle.classList.remove("is-active");
     navToggle.setAttribute("aria-expanded", "false");
     navToggle.setAttribute("aria-label", "Abrir menú");
     document.body.classList.remove("menu-open");
+    if (window.gsap) {
+      window.gsap.to(links, { autoAlpha: 0, y: 14, duration: 0.16, stagger: 0.025, ease: "power2.in" });
+      window.gsap.to(nav, { autoAlpha: 0, y: 12, duration: 0.22, ease: "power2.in", onComplete: () => {
+        nav.style.visibility = "hidden";
+      }});
+    }
   };
 
   /**
    * Listener para abrir o cerrar el menú al presionar el botón hamburguesa
    */
   navToggle.addEventListener("click", () => {
-    const isOpen = nav.classList.toggle("is-open");
-    navToggle.classList.toggle("is-active", isOpen);
-    navToggle.setAttribute("aria-expanded", String(isOpen));
-    navToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
-    document.body.classList.toggle("menu-open", isOpen);
+    const isOpen = !nav.classList.contains("is-open");
+    if (window.gsap) {
+      const links = nav.querySelectorAll("a");
+      if (isOpen) {
+        nav.classList.add("is-open");
+        navToggle.classList.add("is-active");
+        navToggle.setAttribute("aria-expanded", "true");
+        navToggle.setAttribute("aria-label", "Cerrar menú");
+        document.body.classList.add("menu-open");
+        window.gsap.set(nav, { autoAlpha: 0, y: 12, visibility: "visible" });
+        window.gsap.set(links, { autoAlpha: 0, y: 22 });
+        window.gsap.timeline()
+          .to(nav, { autoAlpha: 1, y: 0, duration: 0.32, ease: "power3.out" })
+          .to(links, { autoAlpha: 1, y: 0, duration: 0.42, stagger: 0.075, ease: "power3.out" }, "-=0.12");
+      } else {
+        closeNav();
+      }
+    } else {
+      nav.classList.toggle("is-open", isOpen);
+      navToggle.classList.toggle("is-active", isOpen);
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+      navToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
+      document.body.classList.toggle("menu-open", isOpen);
+    }
   });
 
   document.addEventListener("keydown", (event) => {
