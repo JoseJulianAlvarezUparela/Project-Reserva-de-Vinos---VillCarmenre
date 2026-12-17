@@ -299,7 +299,7 @@ a {
   height: 1px;
   position: absolute;
   transition: transform var(--transition-soft), opacity var(--transition-soft);
-  width: 18px;
+  width: 22px;
 }
 
 .nav-toggle span {
@@ -948,11 +948,11 @@ a {
     bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 8px 28px rgba(43, 26, 29, 0.28);
     display: inline-flex;
-    height: 56px;
+    height: 64px;
     justify-content: center;
     position: fixed;
     right: 18px;
-    width: 56px;
+    width: 64px;
     z-index: 1000;
   }
 
@@ -1037,9 +1037,9 @@ a {
 
   .nav-toggle {
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    height: 52px;
+    height: 60px;
     right: 14px;
-    width: 52px;
+    width: 60px;
   }
 
   .main-nav {

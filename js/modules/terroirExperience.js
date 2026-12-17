@@ -37,8 +37,6 @@ export const initTerroirExperience = () => {
   const counterCurrent   = document.querySelector("[data-counter-current]");
   const progressBar      = document.querySelector("[data-progress-bar]");
   const dots             = document.querySelectorAll("[data-dot]");
-  const header           = document.querySelector("[data-header]");
-  const headerHeight     = () => header?.getBoundingClientRect().height || 0;
 
   if (!wrapper || !track || panels.length === 0) {
     return;
@@ -71,9 +69,9 @@ export const initTerroirExperience = () => {
     // Distancia total de desplazamiento: ancho total del track − 1 viewport
     const getScrollAmount = () => track.scrollWidth - window.innerWidth;
 
-    // Distancia vertical de scroll del usuario durante el pin (2.2 × alto viewport)
-    // → Responde ágilmente al ratón sin ser demasiado lento
-    const getScrollDistance = () => Math.round(window.innerHeight * 2.2);
+    // Un viewport de scroll vertical por cada viewport que recorre el riel.
+    // Así cada imagen y su parallax permanecen visibles durante la transición.
+    const getScrollDistance = () => getScrollAmount();
 
     // --------------------------------------------------------------------
     // TWEEN PRINCIPAL HORIZONTAL (track se mueve de X: 0 → X: -scrollAmount)
@@ -84,7 +82,9 @@ export const initTerroirExperience = () => {
       scrollTrigger: {
         trigger: wrapper,
         pin: true,              // Fija la sección durante todo el recorrido
-        start: () => `top top+=${headerHeight()}`,
+        // La sección ocupa el viewport completo; el header se superpone arriba.
+        // Mantener el pin en top evita recortar las imágenes por debajo del header.
+        start: "top top",
         end: () => `+=${getScrollDistance()}`,
         scrub: true,            // Sigue el ratón en tiempo real sin inercia añadida
         invalidateOnRefresh: true,
@@ -170,7 +170,7 @@ export const initTerroirExperience = () => {
       scrollTrigger: {
         trigger: wrapper,
         pin: true,              // Fija la sección mientras transcurren los 5 paneles
-        start: () => `top top+=${headerHeight()}`,
+        start: "top top",
         end: () => `+=${totalScroll}`,
         scrub: true,            // Sigue el dedo/ratón en tiempo real
         invalidateOnRefresh: true,
