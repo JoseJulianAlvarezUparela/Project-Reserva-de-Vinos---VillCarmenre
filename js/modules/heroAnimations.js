@@ -22,8 +22,6 @@ export const initHeroAnimations = () => {
 
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
-  const header = document.querySelector("[data-header]");
-  const headerHeight = () => header?.getBoundingClientRect().height || 0;
 
   // Fallback accesible
   if (!gsap) {
@@ -113,8 +111,9 @@ export const initHeroAnimations = () => {
   const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
-      start: () => `top top+=${headerHeight()}`,
-      end: () => `bottom bottom+=${headerHeight()}`,
+      pin: hero.querySelector(".hero-stage"),
+      start: "top top",
+      end: () => `+=${window.innerHeight}`,
       scrub: 0.8,
       invalidateOnRefresh: true
     }

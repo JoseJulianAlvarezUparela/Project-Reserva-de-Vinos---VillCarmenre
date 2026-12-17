@@ -334,19 +334,18 @@ a {
    ========================================================================== */
 .hero {
   color: var(--color-hero-text);
-  min-height: 220svh; /* Recorrido suficiente para animar sin dejar un tramo largo antes de Historia. */
+  min-height: 100svh;
   position: relative;
 }
 
-/* Escenario sticky: se mantiene fijo en pantalla mientras scrolleamos por el contenedor de 280vh */
+/* El pin de GSAP reserva el recorrido de la animación y libera el hero justo antes de Historia. */
 .hero-stage {
   align-items: center;
   display: flex;
   height: 100vh;
   min-height: 720px;
   overflow: hidden;
-  position: sticky;
-  top: 0;
+  position: relative;
 }
 
 /* Capa de fondo con imagen y degradados superpuestos */
@@ -879,10 +878,6 @@ a {
     padding: 14px 0;
   }
 
-  .hero {
-    min-height: 200svh;
-  }
-
   .hero-stage {
     height: 100svh;
     min-height: 640px;
@@ -1036,9 +1031,6 @@ a {
     min-height: min(100svh, 720px);
   }
 
-  .intro-screen {
-    height: 100svh;
-  }
 }
 
 @media (max-width: 480px) {
